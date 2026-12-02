@@ -17,7 +17,7 @@
       --bg-elevated: #121b12;
       --neon: #39FF14;
       --gold: #FFD700;
-      --cyan: #00F0FF;
+      --cyan: #6EF3FF;
       --danger: #FF3B3B;
       --text: #FFFFFF;
       --muted: #A6B4A6;
@@ -261,6 +261,7 @@
 
     .btn-mini:hover { background: var(--neon); color: #000000; }
 
+    /* Modal Resultado con ficha Titular / Folio / Categoría */
     #resultado-modal {
       display: none;
       position: fixed;
@@ -269,33 +270,60 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
+      overflow-y: auto;
     }
 
-    .res-AUTORIZADO { background: #063b06; border: 8px solid #39FF14; }
-    .res-RECHAZADO { background: #4a0404; border: 8px solid #ff2a2a; }
-    .res-status { font-size: 36px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase; }
+    .res-AUTORIZADO { background: #052e05; border: 8px solid #39FF14; }
+    .res-RECHAZADO { background: #3b0404; border: 8px solid #ff2a2a; }
+    .res-status { font-size: 32px; font-weight: 900; margin-bottom: 6px; text-transform: uppercase; }
     .res-AUTORIZADO .res-status { color: #39FF14; }
-    .res-RECHAZADO .res-status { color: #ff4d4d; }
+    .res-RECHAZADO .res-status { color: #ff5252; }
     .res-cat {
-      font-size: 30px;
+      font-size: 22px;
       font-weight: 900;
-      padding: 10px 26px;
+      padding: 7px 22px;
       border-radius: 999px;
       background: #FFD700;
       color: #000000;
-      margin: 12px 0;
+      margin: 8px 0;
       text-transform: uppercase;
     }
-    .res-folio { font-size: 22px; font-weight: bold; color: #ffffff; margin-bottom: 8px; }
-    .res-msg { font-size: 16px; color: #eeeeee; max-width: 340px; line-height: 1.4; margin-bottom: 28px; }
+    .res-folio { font-size: 20px; font-weight: 900; color: #ffffff; letter-spacing: 1px; margin-bottom: 6px; }
+    .res-msg { font-size: 14px; color: #f2f2f2; max-width: 360px; line-height: 1.4; margin-bottom: 14px; }
+
+    .ficha-verificacion {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .ficha-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+      padding: 5px 0;
+    }
+
+    .ficha-row:last-child { border-bottom: none; }
+    .ficha-lbl { color: #bbbbbb; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    .ficha-val { color: #ffffff; font-weight: 900; text-align: right; }
+
     .btn-next {
       background: #ffffff;
       color: #000000;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 900;
-      padding: 16px 32px;
+      padding: 15px 28px;
       border-radius: 14px;
       width: 100%;
       max-width: 320px;
@@ -354,7 +382,7 @@
       background: var(--gold);
       color: #000000;
       border: 2px solid var(--neon);
-      max-width: 380px;
+      max-width: 360px;
       display: block;
       margin: 16px auto 0;
       width: 100%;
@@ -366,23 +394,161 @@
       text-transform: uppercase;
     }
 
-    #ticket-wrapper { display: none; margin-top: 10px; width: 100%; }
+    /* ==================== DISEÑO DE BOLETOS POR CATEGORÍA ==================== */
+    #ticket-wrapper { display: none; margin-top: 12px; width: 100%; }
 
     .ticket-card {
+      position: relative;
       width: 100%;
-      max-width: 380px;
+      max-width: 350px;
       margin: 0 auto;
-      background: radial-gradient(circle at top, #152d15 0%, #020402 78%);
-      border: 3px solid var(--neon);
-      border-radius: 22px;
-      padding: 22px 18px;
+      background: #050705;
+      border-radius: 26px;
+      padding: 18px 18px 16px;
       text-align: center;
-      box-shadow: 0 0 28px rgba(57, 255, 20, 0.3);
+      overflow: hidden;
     }
 
-    .ticket-brand { color: var(--gold); font-size: 12px; font-weight: 900; letter-spacing: 2px; }
-    .ticket-title { color: var(--neon); font-size: 26px; font-weight: 900; margin: 4px 0; }
-    .ticket-sub { color: #ffffff; font-size: 12px; font-weight: bold; margin-bottom: 14px; }
+    .ticket-card::before,
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      bottom: 60px;
+      width: 18px;
+      height: 28px;
+      background: var(--bg-main);
+      z-index: 3;
+    }
+    .ticket-card::before { left: -2px; border-radius: 0 16px 16px 0; }
+    .ticket-card::after { right: -2px; border-radius: 16px 0 0 16px; }
+
+    .tema-GENERAL {
+      border: 3px solid #39FF14;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(57, 255, 20, 0.34), transparent 52%),
+        linear-gradient(180deg, #0d1d0c 0%, #040604 48%, #020302 100%);
+      box-shadow: 0 0 28px rgba(57, 255, 20, 0.35);
+    }
+
+    .tema-VIP {
+      border: 3px solid #FFD700;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(255, 215, 0, 0.34), transparent 52%),
+        linear-gradient(180deg, #211805 0%, #070603 48%, #020201 100%);
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.35);
+    }
+
+    .tema-DIAMANTE {
+      border: 3px solid #9BF6FF;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(110, 243, 255, 0.32), transparent 52%),
+        linear-gradient(180deg, #081c22 0%, #04090c 48%, #020405 100%);
+      box-shadow: 0 0 30px rgba(110, 243, 255, 0.36);
+    }
+
+    .ticket-emblem {
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 4px;
+      letter-spacing: 6px;
+    }
+
+    .tema-GENERAL .ticket-emblem { color: #39FF14; text-shadow: 0 0 12px rgba(57,255,20,0.8); }
+    .tema-VIP .ticket-emblem { color: #FFD700; text-shadow: 0 0 12px rgba(255,215,0,0.8); }
+    .tema-DIAMANTE .ticket-emblem { color: #E2FBFF; text-shadow: 0 0 14px rgba(110,243,255,0.9); }
+
+    .ticket-brand {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 0.98;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tema-GENERAL .ticket-brand { color: #5BFF33; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    .tema-VIP .ticket-brand { color: #FFE14D; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    .tema-DIAMANTE .ticket-brand { color: #EAFBFF; text-shadow: 0 2px 12px rgba(110,243,255,0.5); }
+
+    .ticket-event {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1px;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+
+    .ticket-city {
+      font-size: 10px;
+      font-weight: 800;
+      color: #d6dfd6;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .ticket-tier-banner {
+      display: inline-block;
+      margin: 8px 0 10px;
+      padding: 4px 18px;
+      border-radius: 8px;
+      font-size: 19px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .tema-GENERAL .ticket-tier-banner {
+      background: linear-gradient(90deg, #27b80b, #6BFF47);
+      color: #000000;
+    }
+    .tema-VIP .ticket-tier-banner {
+      background: linear-gradient(90deg, #c89600, #FFE566);
+      color: #000000;
+    }
+    .tema-DIAMANTE .ticket-tier-banner {
+      background: linear-gradient(90deg, #5ccfe6, #ffffff, #7ce8ff);
+      color: #041318;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 2px auto 10px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .tema-GENERAL .qr-box { border: 3px solid #39FF14; }
+    .tema-VIP .qr-box { border: 3px solid #FFD700; }
+    .tema-DIAMANTE .qr-box { border: 3px solid #9BF6FF; }
+
+    .ticket-folio {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .tema-GENERAL .ticket-folio { color: #39FF14; }
+    .tema-VIP .ticket-folio { color: #FFD700; }
+    .tema-DIAMANTE .ticket-folio { color: #9BF6FF; }
+
+    .ticket-holder-box {
+      font-size: 11px;
+      color: #e6ece6;
+      line-height: 1.45;
+      padding: 6px 8px 10px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .ticket-footer-access {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
 
     .badge {
       display: inline-block;
@@ -394,15 +560,9 @@
       letter-spacing: 0.5px;
     }
 
-    .ticket-badge {
-      padding: 6px 18px;
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
-
-    .badge-GENERAL { background: var(--neon); color: #000000; }
-    .badge-VIP { background: var(--gold); color: #000000; }
-    .badge-DIAMANTE { background: var(--cyan); color: #000000; }
+    .badge-GENERAL { background: #39FF14; color: #000000; }
+    .badge-VIP { background: #FFD700; color: #000000; }
+    .badge-DIAMANTE { background: #9BF6FF; color: #000000; }
 
     .estado-VALIDO {
       background: rgba(57, 255, 20, 0.15);
@@ -421,18 +581,6 @@
       color: #cccccc;
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
-
-    .qr-box {
-      background: #ffffff;
-      padding: 14px;
-      border-radius: 14px;
-      display: inline-block;
-      border: 3px solid var(--gold);
-      margin-bottom: 14px;
-    }
-
-    .ticket-folio { font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 2px; margin-bottom: 8px; }
-    .ticket-info { font-size: 12px; color: #cccccc; line-height: 1.5; border-top: 1px dashed var(--neon); padding-top: 10px; }
 
     .stats {
       display: grid;
@@ -565,7 +713,7 @@
     <div id="view-generator" class="view">
       <div class="header">
         <h1>Generador de Boletos • Arquero Green</h1>
-        <p>EMISIÓN OFICIAL • FOLIO 420- Y QR ÚNICO</p>
+        <p>EMISIÓN OFICIAL • TEMA POR CATEGORÍA Y QR ÚNICO</p>
       </div>
 
       <div class="panel">
@@ -603,18 +751,19 @@
       </div>
 
       <div id="ticket-wrapper">
-        <div id="ticket-capture" class="ticket-card">
-          <div class="ticket-brand">ARQUERO GREEN® PRESENTA</div>
-          <div class="ticket-title">AFTER PARTY</div>
-          <div class="ticket-sub">TONALÁ, CHIAPAS • ACCESO OFICIAL</div>
-          <div id="view-badge" class="badge ticket-badge badge-GENERAL">GENERAL</div>
+        <div id="ticket-capture" class="ticket-card tema-GENERAL">
+          <div id="view-emblem" class="ticket-emblem">✦</div>
+          <div class="ticket-brand">ARQUERO GREEN®</div>
+          <div class="ticket-event">AFTER PARTY</div>
+          <div class="ticket-city">TONALÁ, CHIAPAS</div>
+          <div id="view-badge" class="ticket-tier-banner">GENERAL</div>
           <div class="qr-box"><div id="qrcode"></div></div>
           <div id="view-folio" class="ticket-folio">420-000000</div>
-          <div class="ticket-info">
+          <div class="ticket-holder-box">
             <div><strong>TITULAR:</strong> <span id="view-nombre">INVITADO</span></div>
-            <div><strong>ORDEN:</strong> <span id="view-pedido">#0000</span></div>
-            <div style="color:#39FF14; margin-top:6px; font-weight:bold;">VÁLIDO PARA 1 ACCESO • QR ÚNICO INTRANSFERIBLE</div>
+            <div><strong>CATEGORÍA:</strong> <span id="view-cat-txt">GENERAL</span></div>
           </div>
+          <div class="ticket-footer-access">VÁLIDO PARA 1 ACCESO</div>
         </div>
         <button type="button" class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
       </div>
@@ -692,6 +841,22 @@
     <div id="res-cat" class="res-cat">VIP</div>
     <div id="res-folio" class="res-folio">420-000000</div>
     <div id="res-msg" class="res-msg">Acceso concedido</div>
+
+    <div id="res-ficha" class="ficha-verificacion" style="display:none;">
+      <div class="ficha-row">
+        <span class="ficha-lbl">Titular</span>
+        <span id="res-titular" class="ficha-val">—</span>
+      </div>
+      <div class="ficha-row">
+        <span class="ficha-lbl">Folio</span>
+        <span id="res-ficha-folio" class="ficha-val">—</span>
+      </div>
+      <div class="ficha-row">
+        <span class="ficha-lbl">Categoría</span>
+        <span id="res-ficha-cat" class="ficha-val">—</span>
+      </div>
+    </div>
+
     <button type="button" class="btn-next" onclick="cerrarResultado()">ESCANEAR SIGUIENTE</button>
   </div>
 
@@ -814,11 +979,13 @@
       const catEl = document.getElementById('res-cat');
       const folioEl = document.getElementById('res-folio');
       const msgEl = document.getElementById('res-msg');
+      const fichaEl = document.getElementById('res-ficha');
 
       if (error || !data || data.length === 0) {
         modal.className = 'res-RECHAZADO';
         statusEl.innerText = 'ERROR DE RED';
         catEl.style.display = 'none';
+        fichaEl.style.display = 'none';
         folioEl.innerText = codigo;
         msgEl.innerText = error ? error.message : 'No se pudo verificar el boleto.';
         tocarTono(false);
@@ -839,6 +1006,15 @@
         catEl.innerText = info.categoria;
       } else {
         catEl.style.display = 'none';
+      }
+
+      if (info.estado && info.estado !== 'NO_EXISTE') {
+        document.getElementById('res-titular').innerText = (info.nombre_comprador || 'SIN NOMBRE').toUpperCase();
+        document.getElementById('res-ficha-folio').innerText = info.folio || codigo;
+        document.getElementById('res-ficha-cat').innerText = info.categoria || '—';
+        fichaEl.style.display = 'block';
+      } else {
+        fichaEl.style.display = 'none';
       }
 
       tocarTono(esValido);
@@ -872,22 +1048,39 @@
       return `AG-${folio}-${rand}`;
     }
 
-    function renderizarBoleto({ folio, token_qr, categoria, nombre_comprador, pedido_shopify }) {
+    function aplicarTemaCategoria(cat) {
+      const card = document.getElementById('ticket-capture');
+      const emblem = document.getElementById('view-emblem');
+      const badge = document.getElementById('view-badge');
+      const catTxt = document.getElementById('view-cat-txt');
+
+      card.className = `ticket-card tema-${cat}`;
+      badge.innerText = cat;
+      catTxt.innerText = cat;
+
+      if (cat === 'DIAMANTE') {
+        emblem.innerText = '❖ ♛ ❖';
+      } else if (cat === 'VIP') {
+        emblem.innerText = '♛';
+      } else {
+        emblem.innerText = '✦';
+      }
+    }
+
+    function renderizarBoleto({ folio, token_qr, categoria, nombre_comprador }) {
+      const cat = ['GENERAL', 'VIP', 'DIAMANTE'].includes(categoria) ? categoria : 'GENERAL';
       document.getElementById('ticket-wrapper').style.display = 'block';
       document.getElementById('view-folio').innerText = folio;
       document.getElementById('view-nombre').innerText = (nombre_comprador || 'INVITADO').toUpperCase();
-      document.getElementById('view-pedido').innerText = pedido_shopify || 'DIRECTO';
 
-      const badge = document.getElementById('view-badge');
-      badge.innerText = categoria;
-      badge.className = `badge ticket-badge badge-${categoria}`;
+      aplicarTemaCategoria(cat);
 
       const qrContainer = document.getElementById('qrcode');
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, {
         text: token_qr,
-        width: 190,
-        height: 190,
+        width: 175,
+        height: 175,
         colorDark: '#000000',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
