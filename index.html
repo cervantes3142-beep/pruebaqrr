@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ARQUERO GREEN • Control & Boletos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      background: #000000; color: #ffffff; margin: 0; padding: 14px;
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .nav {
+      display: flex; gap: 10px; width: 100%; max-width: 460px; margin-bottom: 14px;
+    }
+    .nav button {
+      flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #39FF14;
+      background: #0d130d; color: #ffffff; font-weight: 900; font-size: 13px;
+      cursor: pointer; text-transform: uppercase;
+    }
+    .nav button.active {
+      background: #39FF14; color: #000000;
+    }
+    .view { display: none; width: 100%; max-width: 850px; flex-direction: column; align-items: center; }
+    .view.active { display: flex; }
+
+    .header { text-align: center; margin-bottom: 12px; width: 100%; max-width: 460px; }
+    .header h1 { color: #39FF14; font-size: 20px; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+    .header p { color: #FFD700; font-size: 12px; margin: 4px 0 0; font-weight: bold; }
+
+    #reader {
+      width: 100%; max-width: 420px; border: 3px solid #39FF14;
+      border-radius: 16px; overflow: hidden; background: #0a0f0a;
+    }
+
+    .manual-box {
+      width: 100%; max-width: 420px; margin-top: 14px;
+      display: flex; gap: 8px;
+    }
+    input, select {
+      padding: 12px; border-radius: 10px; border: 1px solid #FFD700;
+      background: #0d130d; color: #ffffff; font-size: 15px;
+    }
+    .manual-box input { flex: 1; text-transform: uppercase; }
+    .btn-gold {
+      padding: 12px 16px; border-radius: 10px; border: none;
+      background: #FFD700; color: #000000; font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+
+    #resultado-modal {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; text-align: center;
+    }
+    .res-AUTORIZADO { background: #063b06; border: 8px solid #39FF14; }
+    .res-RECHAZADO { background: #4a0404; border: 8px solid #ff2a2a; }
+    .res-status { font-size: 36px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase; }
+    .res-AUTORIZADO .res-status { color: #39FF14; }
+    .res-RECHAZADO .res-status { color: #ff4d4d; }
+    .res-cat {
+      font-size: 30px; font-weight: 900; padding: 10px 26px; border-radius: 999px;
+      background: #FFD700; color: #000000; margin: 12px 0; text-transform: uppercase;
+    }
+    .res-folio { font-size: 22px; font-weight: bold; color: #ffffff; margin-bottom: 8px; }
+    .res-msg { font-size: 16px; color: #eeeeee; max-width: 340px; line-height: 1.4; margin-bottom: 28px; }
+    .btn-next {
+      background: #ffffff; color: #000000; font-size: 18px; font-weight: 900;
+      padding: 16px 32px; border-radius: 14px; width: 100%; max-width: 320px; border: none; cursor: pointer;
+    }
+
+    .panel {
+      width: 100%; background: #0d130d; border: 1px solid #39FF14;
+      border-radius: 14px; padding: 20px; margin-bottom: 24px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 12px; color: #FFD700; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
+    .panel input, .panel select { width: 100%; border-color: #39FF14; background: #000000; }
+    .btn-gen {
+      background: #39FF14; color: #000000; border: 2px solid #FFD700;
+      padding: 14px 20px; border-radius: 10px; font-weight: 900; font-size: 15px;
+      cursor: pointer; text-transform: uppercase; width: 100%; margin-top: 16px;
+    }
+    .btn-download {
+      background: #FFD700; color: #000000; border: 2px solid #39FF14;
+      max-width: 380px; display: block; margin: 16px auto 0; width: 100%;
+      padding: 14px 20px; border-radius: 10px; font-weight: 900; font-size: 15px; cursor: pointer;
+    }
+    #ticket-wrapper { display: none; margin-top: 12px; width: 100%; }
+    .ticket-card {
+      width: 100%; max-width: 380px; margin: 0 auto;
+      background: radial-gradient(circle at top, #132913 0%, #000000 75%);
+      border: 3px solid #39FF14; border-radius: 20px; padding: 22px 18px;
+      text-align: center; box-shadow: 0 0 25px rgba(57, 255, 20, 0.35);
+    }
+    .ticket-brand { color: #FFD700; font-size: 12px; font-weight: 900; letter-spacing: 2px; }
+    .ticket-title { color: #39FF14; font-size: 26px; font-weight: 900; margin: 4px 0; }
+    .ticket-sub { color: #ffffff; font-size: 12px; font-weight: bold; margin-bottom: 14px; }
+    .ticket-badge {
+      display: inline-block; padding: 6px 18px; border-radius: 999px;
+      font-weight: 900; font-size: 18px; margin-bottom: 14px; text-transform: uppercase;
+    }
+    .badge-GENERAL { background: #39FF14; color: #000000; }
+    .badge-VIP { background: #FFD700; color: #000000; }
+    .badge-DIAMANTE { background: #00f0ff; color: #000000; }
+    .qr-box {
+      background: #ffffff; padding: 14px; border-radius: 14px;
+      display: inline-block; border: 3px solid #FFD700; margin-bottom: 14px;
+    }
+    .ticket-folio { font-size: 22px; font-weight: 900; color: #FFD700; letter-spacing: 2px; margin-bottom: 8px; }
+    .ticket-info { font-size: 12px; color: #cccccc; line-height: 1.5; border-top: 1px dashed #39FF14; padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <button id="tab-scanner" class="active" onclick="cambiarVista('scanner')">Escáner Puerta</button>
+    <button id="tab-generator" onclick="cambiarVista('generator')">Generar Boleto</button>
+  </div>
+
+  <!-- VISTA ESCÁNER -->
+  <div id="view-scanner" class="view active">
+    <div class="header">
+      <h1>ARQUERO GREEN • CONTROL PUERTA</h1>
+      <p>APUNTA AL QR DEL BOLETO O INGRESA FOLIO 420-</p>
+    </div>
+
+    <div id="reader"></div>
+
+    <div class="manual-box">
+      <input type="text" id="folio-manual" placeholder="EJ. 420-839201" />
+      <button class="btn-gold" onclick="validarManual()">VALIDAR</button>
+    </div>
+  </div>
+
+  <!-- VISTA GENERADOR -->
+  <div id="view-generator" class="view">
+    <div class="header">
+      <h1>Generador de Boletos • Arquero Green</h1>
+    </div>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label>Categoría de Entrada</label>
+          <select id="categoria">
+            <option value="GENERAL">ENTRADA GENERAL ($600)</option>
+            <option value="VIP">ENTRADA VIP ($900)</option>
+            <option value="DIAMANTE">ENTRADA DIAMANTE ($1,200)</option>
+          </select>
+        </div>
+        <div>
+          <label>Nombre del Comprador</label>
+          <input type="text" id="comprador" placeholder="Ej. Juan Pérez" />
+        </div>
+        <div>
+          <label>Pedido Shopify / Referencia</label>
+          <input type="text" id="pedido" placeholder="Ej. #1024" />
+        </div>
+        <div>
+          <label>Precio Pagado ($ MXN)</label>
+          <input type="number" id="precio" value="600" />
+        </div>
+        <div>
+          <label>Cupón Usado (Opcional)</label>
+          <input type="text" id="cupon" placeholder="Ej. ARQUEROCT o vacío" />
+        </div>
+      </div>
+      <button class="btn-gen" onclick="generarBoleto()">Generar Folio 420- y Guardar en Base de Datos</button>
+    </div>
+
+    <div id="ticket-wrapper">
+      <div id="ticket-capture" class="ticket-card">
+        <div class="ticket-brand">ARQUERO GREEN® PRESENTA</div>
+        <div class="ticket-title">AFTER PARTY</div>
+        <div class="ticket-sub">TONALÁ, CHIAPAS • ACCESO OFICIAL</div>
+        <div id="view-badge" class="ticket-badge badge-GENERAL">GENERAL</div>
+        <div class="qr-box"><div id="qrcode"></div></div>
+        <div id="view-folio" class="ticket-folio">420-000000</div>
+        <div class="ticket-info">
+          <div><strong>TITULAR:</strong> <span id="view-nombre">INVITADO</span></div>
+          <div><strong>ORDEN:</strong> <span id="view-pedido">#0000</span></div>
+          <div style="color:#39FF14; margin-top:6px; font-weight:bold;">VÁLIDO PARA 1 ACCESO • QR ÚNICO INTRANSFERIBLE</div>
+        </div>
+      </div>
+      <button class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
+    </div>
+  </div>
+
+  <!-- MODAL RESULTADO -->
+  <div id="resultado-modal">
+    <div id="res-status" class="res-status">AUTORIZADO</div>
+    <div id="res-cat" class="res-cat">VIP</div>
+    <div id="res-folio" class="res-folio">420-000000</div>
+    <div id="res-msg" class="res-msg">Acceso concedido</div>
+    <button class="btn-next" onclick="cerrarResultado()">ESCANEAR SIGUIENTE</button>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://lxytknpavcxsplvgzjap.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Ajj30soHzSIeP-lM6EAWrg_JDFX6ITa';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let procesando = false;
+    let html5QrCode = null;
+    let scannerIniciado = false;
+
+    function cambiarVista(vista) {
+      document.getElementById('view-scanner').classList.toggle('active', vista === 'scanner');
+      document.getElementById('view-generator').classList.toggle('active', vista === 'generator');
+      document.getElementById('tab-scanner').classList.toggle('active', vista === 'scanner');
+      document.getElementById('tab-generator').classList.toggle('active', vista === 'generator');
+
+      if (vista === 'scanner') {
+        iniciarCamara();
+      } else {
+        detenerCamara();
+      }
+    }
+
+    function iniciarCamara() {
+      if (scannerIniciado) return;
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => { procesarCodigo(decodedText); },
+        () => {}
+      ).then(() => {
+        scannerIniciado = true;
+      }).catch(() => {
+        document.getElementById('reader').innerHTML =
+          '<p style="padding:20px; text-align:center; color:#FFD700;">Abre este sitio en HTTPS para usar la cámara o escribe el folio abajo.</p>';
+      });
+    }
+
+    function detenerCamara() {
+      if (html5QrCode && scannerIniciado) {
+        html5QrCode.stop().then(() => { scannerIniciado = false; }).catch(() => {});
+      }
+    }
+
+    function tocarTono(exito) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = exito ? 880 : 220;
+        osc.type = exito ? 'sine' : 'sawtooth';
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, exito ? 180 : 450);
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(exito ? 150 : [250, 100, 250]);
+    }
+
+    async function procesarCodigo(codigo) {
+      if (procesando || !codigo) return;
+      procesando = true;
+
+      const { data, error } = await sb.rpc('validar_boleto_en_puerta', {
+        p_codigo: codigo.trim(),
+        p_verificador: 'PUERTA_MOVIL'
+      });
+
+      const modal = document.getElementById('resultado-modal');
+      const statusEl = document.getElementById('res-status');
+      const catEl = document.getElementById('res-cat');
+      const folioEl = document.getElementById('res-folio');
+      const msgEl = document.getElementById('res-msg');
+
+      if (error || !data || data.length === 0) {
+        modal.className = 'res-RECHAZADO';
+        statusEl.innerText = 'ERROR DE RED';
+        catEl.style.display = 'none';
+        folioEl.innerText = codigo;
+        msgEl.innerText = error ? error.message : 'No se pudo verificar el boleto.';
+        tocarTono(false);
+        modal.style.display = 'flex';
+        return;
+      }
+
+      const info = data[0];
+      const esValido = info.resultado === 'AUTORIZADO';
+
+      modal.className = esValido ? 'res-AUTORIZADO' : 'res-RECHAZADO';
+      statusEl.innerText = info.resultado;
+      folioEl.innerText = info.folio || codigo;
+      msgEl.innerText = info.mensaje;
+
+      if (info.categoria) {
+        catEl.style.display = 'inline-block';
+        catEl.innerText = info.categoria;
+      } else {
+        catEl.style.display = 'none';
+      }
+
+      tocarTono(esValido);
+      modal.style.display = 'flex';
+    }
+
+    function validarManual() {
+      const val = document.getElementById('folio-manual').value.trim();
+      if (!val) return;
+      procesarCodigo(val);
+    }
+
+    function cerrarResultado() {
+      document.getElementById('resultado-modal').style.display = 'none';
+      document.getElementById('folio-manual').value = '';
+      setTimeout(() => { procesando = false; }, 500);
+    }
+
+    document.getElementById('categoria').addEventListener('change', (e) => {
+      const precios = { GENERAL: 600, VIP: 900, DIAMANTE: 1200 };
+      document.getElementById('precio').value = precios[e.target.value];
+    });
+
+    function crearFolio420() {
+      const num = Math.floor(100000 + Math.random() * 900000);
+      return `420-${num}`;
+    }
+
+    function crearTokenSeguro(folio) {
+      const rand = Math.random().toString(36).substring(2, 10).toUpperCase();
+      return `AG-${folio}-${rand}`;
+    }
+
+    async function generarBoleto() {
+      const folio = crearFolio420();
+      const token_qr = crearTokenSeguro(folio);
+      const categoria = document.getElementById('categoria').value;
+      const nombre_comprador = document.getElementById('comprador').value.trim() || 'INVITADO';
+      const pedido_shopify = document.getElementById('pedido').value.trim() || 'DIRECTO';
+      const precio_pagado = Number(document.getElementById('precio').value) || 0;
+      const cupon_usado = document.getElementById('cupon').value.trim() || null;
+
+      const { error } = await sb.from('boletos').insert([{
+        folio, token_qr, categoria, precio_pagado, cupon_usado, nombre_comprador, pedido_shopify
+      }]);
+
+      if (error) {
+        alert('Error al guardar en Supabase: ' + error.message);
+        return;
+      }
+
+      document.getElementById('ticket-wrapper').style.display = 'block';
+      document.getElementById('view-folio').innerText = folio;
+      document.getElementById('view-nombre').innerText = nombre_comprador.toUpperCase();
+      document.getElementById('view-pedido').innerText = pedido_shopify;
+
+      const badge = document.getElementById('view-badge');
+      badge.innerText = categoria;
+      badge.className = `ticket-badge badge-${categoria}`;
+
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: token_qr,
+        width: 190,
+        height: 190,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function descargarImagen() {
+      const folio = document.getElementById('view-folio').innerText;
+      html2canvas(document.getElementById('ticket-capture'), { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Boleto-${folio}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    window.onload = () => {
+      iniciarCamara();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    };
+  </script>
+</body>
+</html>
