@@ -422,27 +422,27 @@
       pointer-events: none;
     }
 
-    /* QR centrado en el recuadro blanco del boleto */
+    /* QR ajustado para encajar dentro del cuadro blanco sin tapar títulos */
     .qr-overlay {
       position: absolute;
       left: 50%;
-      top: 57%;
+      top: 60%;
       transform: translate(-50%, -50%);
       background: #ffffff;
-      padding: 7px;
-      border-radius: 10px;
+      padding: 5px;
+      border-radius: 8px;
       z-index: 2;
     }
 
-    /* Folio y titular en la parte inferior */
+    /* Folio y titular en la franja inferior */
     .ticket-bottom-overlay {
       position: absolute;
       left: 50%;
       bottom: 42px;
       transform: translateX(-50%);
-      width: 82%;
+      width: 78%;
       text-align: center;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       border-radius: 10px;
       padding: 5px 8px;
       z-index: 2;
@@ -979,8 +979,8 @@
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, {
         text: token_qr,
-        width: 126,
-        height: 126,
+        width: 98,
+        height: 98,
         colorDark: '#000000',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
