@@ -40,12 +40,86 @@
       min-height: 100vh;
     }
 
-    .nav {
+    /* Pantalla de Login */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(57, 255, 20, 0.16), transparent 45%),
+        #020402;
       display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-panel);
+      border: 2px solid var(--neon);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 0 32px rgba(57, 255, 20, 0.2);
+      text-align: center;
+    }
+
+    .login-tag {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .login-card h2 {
+      color: var(--neon);
+      margin: 6px 0 4px;
+      font-size: 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 18px;
+    }
+
+    .login-field { text-align: left; margin-bottom: 14px; }
+    .login-field input { width: 100%; }
+
+    .login-error {
+      color: #ff6b6b;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    #app-shell {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       width: 100%;
-      max-width: 520px;
+      max-width: 580px;
       margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 260px;
       background: var(--bg-panel);
       padding: 6px;
       border-radius: 14px;
@@ -54,7 +128,7 @@
 
     .nav button {
       flex: 1;
-      padding: 11px 10px;
+      padding: 10px 8px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -63,15 +137,29 @@
       font-size: 12px;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       transition: all 0.18s ease;
     }
 
     .nav button.active {
       background: linear-gradient(90deg, #39FF14 0%, #7CFF5B 100%);
       color: #000000;
-      box-shadow: 0 0 18px rgba(57, 255, 20, 0.28);
+      box-shadow: 0 0 16px rgba(57, 255, 20, 0.25);
     }
+
+    .btn-logout {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 59, 59, 0.45);
+      background: rgba(255, 59, 59, 0.12);
+      color: #ff7b7b;
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-logout:hover { background: var(--danger); color: #ffffff; }
 
     .view {
       display: none;
@@ -346,7 +434,6 @@
     .ticket-folio { font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 2px; margin-bottom: 8px; }
     .ticket-info { font-size: 12px; color: #cccccc; line-height: 1.5; border-top: 1px dashed var(--neon); padding-top: 10px; }
 
-    /* Lista de invitados */
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -426,147 +513,175 @@
   </style>
 </head>
 <body>
-  <div class="nav">
-    <button id="tab-scanner" class="active" onclick="cambiarVista('scanner')">Escáner</button>
-    <button id="tab-generator" onclick="cambiarVista('generator')">Generar</button>
-    <button id="tab-guests" onclick="cambiarVista('guests')">Invitados</button>
+  <!-- PANTALLA DE ACCESO -->
+  <div id="login-screen">
+    <form class="login-card" onsubmit="iniciarSesion(event)">
+      <div class="login-tag">ARQUERO GREEN • AFTER PARTY</div>
+      <h2>Acceso Restringido</h2>
+      <p>Ingresa tus credenciales de staff para continuar</p>
+
+      <div class="login-field">
+        <label>Usuario</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="Tu usuario" required />
+      </div>
+
+      <div class="login-field">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Tu contraseña" required />
+      </div>
+
+      <div id="login-error" class="login-error"></div>
+      <button type="submit" class="btn-gen" style="margin-top:4px;">Entrar al Sistema</button>
+    </form>
   </div>
 
-  <!-- VISTA ESCÁNER -->
-  <div id="view-scanner" class="view active">
-    <div class="header">
-      <h1>ARQUERO GREEN • CONTROL PUERTA</h1>
-      <p>APUNTA AL QR DEL BOLETO O INGRESA FOLIO 420-</p>
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell">
+    <div class="top-bar">
+      <div class="nav">
+        <button id="tab-scanner" class="active" onclick="cambiarVista('scanner')">Escáner</button>
+        <button id="tab-generator" onclick="cambiarVista('generator')">Generar</button>
+        <button id="tab-guests" onclick="cambiarVista('guests')">Invitados</button>
+      </div>
+      <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
     </div>
 
-    <div id="reader"></div>
+    <!-- VISTA ESCÁNER -->
+    <div id="view-scanner" class="view active">
+      <div class="header">
+        <h1>ARQUERO GREEN • CONTROL PUERTA</h1>
+        <p>APUNTA AL QR DEL BOLETO O INGRESA FOLIO 420-</p>
+      </div>
 
-    <div class="manual-box">
-      <input type="text" id="folio-manual" placeholder="EJ. 420-839201" />
-      <button class="btn-gold" onclick="validarManual()">VALIDAR</button>
+      <div id="reader"></div>
+
+      <div class="manual-box">
+        <input type="text" id="folio-manual" placeholder="EJ. 420-839201" />
+        <button class="btn-gold" onclick="validarManual()">VALIDAR</button>
+      </div>
     </div>
-  </div>
 
-  <!-- VISTA GENERADOR -->
-  <div id="view-generator" class="view">
-    <div class="header">
-      <h1>Generador de Boletos • Arquero Green</h1>
-      <p>EMISIÓN OFICIAL • FOLIO 420- Y QR ÚNICO</p>
+    <!-- VISTA GENERADOR -->
+    <div id="view-generator" class="view">
+      <div class="header">
+        <h1>Generador de Boletos • Arquero Green</h1>
+        <p>EMISIÓN OFICIAL • FOLIO 420- Y QR ÚNICO</p>
+      </div>
+
+      <div class="panel">
+        <div class="grid">
+          <div>
+            <label>Categoría de Entrada</label>
+            <select id="categoria">
+              <option value="GENERAL">ENTRADA GENERAL ($600)</option>
+              <option value="VIP">ENTRADA VIP ($900)</option>
+              <option value="DIAMANTE">ENTRADA DIAMANTE ($1,200)</option>
+            </select>
+          </div>
+          <div>
+            <label>Nombre del Comprador</label>
+            <input type="text" id="comprador" placeholder="Ej. Juan Pérez" />
+          </div>
+          <div>
+            <label>Contacto (WhatsApp / Correo)</label>
+            <input type="text" id="contacto" placeholder="Ej. 9661234567" />
+          </div>
+          <div>
+            <label>Pedido Shopify / Referencia</label>
+            <input type="text" id="pedido" placeholder="Ej. #1024" />
+          </div>
+          <div>
+            <label>Precio Pagado ($ MXN)</label>
+            <input type="number" id="precio" value="600" />
+          </div>
+          <div>
+            <label>Cupón Usado (Opcional)</label>
+            <input type="text" id="cupon" placeholder="Ej. ARQUEROCT o vacío" />
+          </div>
+        </div>
+        <button class="btn-gen" onclick="generarBoleto()">Generar Folio 420- y Guardar en Base de Datos</button>
+      </div>
+
+      <div id="ticket-wrapper">
+        <div id="ticket-capture" class="ticket-card">
+          <div class="ticket-brand">ARQUERO GREEN® PRESENTA</div>
+          <div class="ticket-title">AFTER PARTY</div>
+          <div class="ticket-sub">TONALÁ, CHIAPAS • ACCESO OFICIAL</div>
+          <div id="view-badge" class="badge ticket-badge badge-GENERAL">GENERAL</div>
+          <div class="qr-box"><div id="qrcode"></div></div>
+          <div id="view-folio" class="ticket-folio">420-000000</div>
+          <div class="ticket-info">
+            <div><strong>TITULAR:</strong> <span id="view-nombre">INVITADO</span></div>
+            <div><strong>ORDEN:</strong> <span id="view-pedido">#0000</span></div>
+            <div style="color:#39FF14; margin-top:6px; font-weight:bold;">VÁLIDO PARA 1 ACCESO • QR ÚNICO INTRANSFERIBLE</div>
+          </div>
+        </div>
+        <button class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
+      </div>
     </div>
 
-    <div class="panel">
-      <div class="grid">
-        <div>
-          <label>Categoría de Entrada</label>
-          <select id="categoria">
-            <option value="GENERAL">ENTRADA GENERAL ($600)</option>
-            <option value="VIP">ENTRADA VIP ($900)</option>
-            <option value="DIAMANTE">ENTRADA DIAMANTE ($1,200)</option>
+    <!-- VISTA INVITADOS -->
+    <div id="view-guests" class="view">
+      <div class="header">
+        <h1>Lista de Invitados • Arquero Green</h1>
+        <p>CONSULTA DE REGISTROS, ESTADOS DE ACCESO Y REEMISIÓN DE QR</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Total Boletos</div>
+          <div id="stat-total" class="stat-num">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Válidos (Por Entrar)</div>
+          <div id="stat-validos" class="stat-num">0</div>
+        </div>
+        <div class="stat-box gold">
+          <div class="stat-label">Usados (En Evento)</div>
+          <div id="stat-usados" class="stat-num">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="list-controls">
+          <span id="contador-lista" class="meta-txt" style="font-size:12px;">Cargando registros...</span>
+          <button class="btn-gold" style="padding:8px 14px; font-size:12px;" onclick="cargarInvitados()">Actualizar Lista</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="buscar-invitado" placeholder="Buscar por nombre, folio 420-, orden o cupón..." oninput="filtrarInvitados()" />
+          <select id="filtro-categoria" onchange="filtrarInvitados()">
+            <option value="TODAS">Todas las categorías</option>
+            <option value="GENERAL">GENERAL</option>
+            <option value="VIP">VIP</option>
+            <option value="DIAMANTE">DIAMANTE</option>
+          </select>
+          <select id="filtro-estado" onchange="filtrarInvitados()">
+            <option value="TODOS">Todos los estados</option>
+            <option value="VALIDO">VALIDO</option>
+            <option value="USADO">USADO</option>
+            <option value="CANCELADO">CANCELADO</option>
           </select>
         </div>
-        <div>
-          <label>Nombre del Comprador</label>
-          <input type="text" id="comprador" placeholder="Ej. Juan Pérez" />
-        </div>
-        <div>
-          <label>Contacto (WhatsApp / Correo)</label>
-          <input type="text" id="contacto" placeholder="Ej. 9661234567" />
-        </div>
-        <div>
-          <label>Pedido Shopify / Referencia</label>
-          <input type="text" id="pedido" placeholder="Ej. #1024" />
-        </div>
-        <div>
-          <label>Precio Pagado ($ MXN)</label>
-          <input type="number" id="precio" value="600" />
-        </div>
-        <div>
-          <label>Cupón Usado (Opcional)</label>
-          <input type="text" id="cupon" placeholder="Ej. ARQUEROCT o vacío" />
-        </div>
-      </div>
-      <button class="btn-gen" onclick="generarBoleto()">Generar Folio 420- y Guardar en Base de Datos</button>
-    </div>
 
-    <div id="ticket-wrapper">
-      <div id="ticket-capture" class="ticket-card">
-        <div class="ticket-brand">ARQUERO GREEN® PRESENTA</div>
-        <div class="ticket-title">AFTER PARTY</div>
-        <div class="ticket-sub">TONALÁ, CHIAPAS • ACCESO OFICIAL</div>
-        <div id="view-badge" class="badge ticket-badge badge-GENERAL">GENERAL</div>
-        <div class="qr-box"><div id="qrcode"></div></div>
-        <div id="view-folio" class="ticket-folio">420-000000</div>
-        <div class="ticket-info">
-          <div><strong>TITULAR:</strong> <span id="view-nombre">INVITADO</span></div>
-          <div><strong>ORDEN:</strong> <span id="view-pedido">#0000</span></div>
-          <div style="color:#39FF14; margin-top:6px; font-weight:bold;">VÁLIDO PARA 1 ACCESO • QR ÚNICO INTRANSFERIBLE</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Categoría</th>
+                <th>Invitado</th>
+                <th>Orden / Pago</th>
+                <th>Estado</th>
+                <th>Ingreso</th>
+                <th>QR</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-invitados">
+              <tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Cargando invitados...</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <button class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
-    </div>
-  </div>
-
-  <!-- VISTA INVITADOS -->
-  <div id="view-guests" class="view">
-    <div class="header">
-      <h1>Lista de Invitados • Arquero Green</h1>
-      <p>CONSULTA DE REGISTROS, ESTADOS DE ACCESO Y REEMISIÓN DE QR</p>
-    </div>
-
-    <div class="stats">
-      <div class="stat-box">
-        <div class="stat-label">Total Boletos</div>
-        <div id="stat-total" class="stat-num">0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Válidos (Por Entrar)</div>
-        <div id="stat-validos" class="stat-num">0</div>
-      </div>
-      <div class="stat-box gold">
-        <div class="stat-label">Usados (En Evento)</div>
-        <div id="stat-usados" class="stat-num">0</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="list-controls">
-        <span id="contador-lista" class="meta-txt" style="font-size:12px;">Cargando registros...</span>
-        <button class="btn-gold" style="padding:8px 14px; font-size:12px;" onclick="cargarInvitados()">Actualizar Lista</button>
-      </div>
-
-      <div class="filters">
-        <input type="text" id="buscar-invitado" placeholder="Buscar por nombre, folio 420-, orden o cupón..." oninput="filtrarInvitados()" />
-        <select id="filtro-categoria" onchange="filtrarInvitados()">
-          <option value="TODAS">Todas las categorías</option>
-          <option value="GENERAL">GENERAL</option>
-          <option value="VIP">VIP</option>
-          <option value="DIAMANTE">DIAMANTE</option>
-        </select>
-        <select id="filtro-estado" onchange="filtrarInvitados()">
-          <option value="TODOS">Todos los estados</option>
-          <option value="VALIDO">VALIDO</option>
-          <option value="USADO">USADO</option>
-          <option value="CANCELADO">CANCELADO</option>
-        </select>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Folio</th>
-              <th>Categoría</th>
-              <th>Invitado</th>
-              <th>Orden / Pago</th>
-              <th>Estado</th>
-              <th>Ingreso</th>
-              <th>QR</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-invitados">
-            <tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Cargando invitados...</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </div>
@@ -585,11 +700,50 @@
     const SUPABASE_KEY = 'sb_publishable_Ajj30soHzSIeP-lM6EAWrg_JDFX6ITa';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Cambia aquí tu usuario y contraseña de acceso
+    const ACCESO_CONFIG = {
+      usuario: 'arquero',
+      contrasena: '420green'
+    };
+    const SESSION_KEY = 'ag_auth_ok_v1';
+
     let procesando = false;
     let html5QrCode = null;
     let scannerIniciado = false;
     let invitadosData = [];
     let invitadosFiltrados = [];
+
+    function iniciarSesion(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      const errEl = document.getElementById('login-error');
+
+      if (u === ACCESO_CONFIG.usuario && p === ACCESO_CONFIG.contrasena) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        errEl.innerText = '';
+        mostrarApp();
+      } else {
+        errEl.innerText = 'Usuario o contraseña incorrectos.';
+      }
+    }
+
+    function cerrarSesion() {
+      sessionStorage.removeItem(SESSION_KEY);
+      detenerCamara();
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-pass').value = '';
+    }
+
+    function mostrarApp() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'flex';
+      if (document.getElementById('view-scanner').classList.contains('active')) {
+        iniciarCamara();
+      }
+      cargarInvitados();
+    }
 
     function cambiarVista(vista) {
       document.getElementById('view-scanner').classList.toggle('active', vista === 'scanner');
@@ -769,124 +923,3 @@
         alert('Error al guardar en Supabase: ' + error.message);
         return;
       }
-
-      renderizarBoleto(payload);
-      cargarInvitados();
-    }
-
-    function descargarImagen() {
-      const folio = document.getElementById('view-folio').innerText;
-      html2canvas(document.getElementById('ticket-capture'), { scale: 2, backgroundColor: null }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `Boleto-${folio}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      });
-    }
-
-    function formatearHora(iso) {
-      if (!iso) return '—';
-      return new Date(iso).toLocaleString('es-MX', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    async function cargarInvitados() {
-      const { data, error } = await sb
-        .from('boletos')
-        .select('*')
-        .order('fecha_creacion', { ascending: false });
-
-      if (error) {
-        document.getElementById('tabla-invitados').innerHTML =
-          `<tr><td colspan="7" style="text-align:center; color:#ff6b6b; padding:20px;">Error al cargar: ${error.message}</td></tr>`;
-        return;
-      }
-
-      invitadosData = data || [];
-      document.getElementById('stat-total').innerText = invitadosData.length;
-      document.getElementById('stat-validos').innerText = invitadosData.filter(b => b.estado === 'VALIDO').length;
-      document.getElementById('stat-usados').innerText = invitadosData.filter(b => b.estado === 'USADO').length;
-
-      filtrarInvitados();
-    }
-
-    function filtrarInvitados() {
-      const texto = document.getElementById('buscar-invitado').value.trim().toLowerCase();
-      const cat = document.getElementById('filtro-categoria').value;
-      const est = document.getElementById('filtro-estado').value;
-
-      invitadosFiltrados = invitadosData.filter(b => {
-        const matchCat = cat === 'TODAS' || b.categoria === cat;
-        const matchEst = est === 'TODOS' || b.estado === est;
-        const campos = [
-          b.folio,
-          b.nombre_comprador,
-          b.contacto_comprador,
-          b.pedido_shopify,
-          b.cupon_usado
-        ].filter(Boolean).join(' ').toLowerCase();
-        return matchCat && matchEst && (!texto || campos.includes(texto));
-      });
-
-      document.getElementById('contador-lista').innerText =
-        `Mostrando ${invitadosFiltrados.length} de ${invitadosData.length} boletos`;
-
-      const tbody = document.getElementById('tabla-invitados');
-      if (invitadosFiltrados.length === 0) {
-        tbody.innerHTML =
-          `<tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Sin resultados con esos filtros.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = invitadosFiltrados.map((b, idx) => {
-        const pago = `$${Number(b.precio_pagado || 0).toLocaleString('es-MX')}`;
-        const cupon = b.cupon_usado ? ` • ${b.cupon_usado}` : '';
-        const ingreso = b.estado === 'USADO'
-          ? `${formatearHora(b.fecha_uso)}<div class="meta-txt">${b.verificado_por || 'PUERTA'}</div>`
-          : '—';
-
-        return `
-          <tr>
-            <td>
-              <div class="folio-txt">${b.folio}</div>
-              <div class="meta-txt">${formatearHora(b.fecha_creacion)}</div>
-            </td>
-            <td><span class="badge badge-${b.categoria}">${b.categoria}</span></td>
-            <td>
-              <div style="font-weight:700;">${b.nombre_comprador || 'INVITADO'}</div>
-              <div class="meta-txt">${b.contacto_comprador || 'Sin contacto'}</div>
-            </td>
-            <td>
-              <div style="font-weight:700;">${b.pedido_shopify || 'DIRECTO'}</div>
-              <div class="meta-txt">${pago}${cupon}</div>
-            </td>
-            <td><span class="badge estado-${b.estado}">${b.estado}</span></td>
-            <td>${ingreso}</td>
-            <td><button class="btn-mini" onclick="abrirBoletoDesdeLista(${idx})">Ver QR</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function abrirBoletoDesdeLista(index) {
-      const boleto = invitadosFiltrados[index];
-      if (!boleto) return;
-      renderizarBoleto(boleto);
-      cambiarVista('generator');
-      document.getElementById('ticket-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    window.onload = () => {
-      iniciarCamara();
-      cargarInvitados();
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-    };
-  </script>
-</body>
-</html>
