@@ -515,24 +515,24 @@
 <body>
   <!-- PANTALLA DE ACCESO -->
   <div id="login-screen">
-    <form class="login-card" onsubmit="iniciarSesion(event)">
+    <div class="login-card">
       <div class="login-tag">ARQUERO GREEN • AFTER PARTY</div>
       <h2>Acceso Restringido</h2>
       <p>Ingresa tus credenciales de staff para continuar</p>
 
       <div class="login-field">
         <label>Usuario</label>
-        <input type="text" id="login-user" autocomplete="username" placeholder="Tu usuario" required />
+        <input type="text" id="login-user" autocomplete="username" placeholder="Tu usuario" />
       </div>
 
       <div class="login-field">
         <label>Contraseña</label>
-        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Tu contraseña" required />
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Tu contraseña" />
       </div>
 
       <div id="login-error" class="login-error"></div>
-      <button type="submit" class="btn-gen" style="margin-top:4px;">Entrar al Sistema</button>
-    </form>
+      <button type="button" class="btn-gen" style="margin-top:4px;" onclick="iniciarSesion()">Entrar al Sistema</button>
+    </div>
   </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
@@ -543,7 +543,7 @@
         <button id="tab-generator" onclick="cambiarVista('generator')">Generar</button>
         <button id="tab-guests" onclick="cambiarVista('guests')">Invitados</button>
       </div>
-      <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
+      <button type="button" class="btn-logout" onclick="cerrarSesion()">Salir</button>
     </div>
 
     <!-- VISTA ESCÁNER -->
@@ -557,7 +557,7 @@
 
       <div class="manual-box">
         <input type="text" id="folio-manual" placeholder="EJ. 420-839201" />
-        <button class="btn-gold" onclick="validarManual()">VALIDAR</button>
+        <button type="button" class="btn-gold" onclick="validarManual()">VALIDAR</button>
       </div>
     </div>
 
@@ -599,7 +599,7 @@
             <input type="text" id="cupon" placeholder="Ej. ARQUEROCT o vacío" />
           </div>
         </div>
-        <button class="btn-gen" onclick="generarBoleto()">Generar Folio 420- y Guardar en Base de Datos</button>
+        <button type="button" class="btn-gen" onclick="generarBoleto()">Generar Folio 420- y Guardar en Base de Datos</button>
       </div>
 
       <div id="ticket-wrapper">
@@ -616,7 +616,7 @@
             <div style="color:#39FF14; margin-top:6px; font-weight:bold;">VÁLIDO PARA 1 ACCESO • QR ÚNICO INTRANSFERIBLE</div>
           </div>
         </div>
-        <button class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
+        <button type="button" class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
       </div>
     </div>
 
@@ -645,7 +645,7 @@
       <div class="panel">
         <div class="list-controls">
           <span id="contador-lista" class="meta-txt" style="font-size:12px;">Cargando registros...</span>
-          <button class="btn-gold" style="padding:8px 14px; font-size:12px;" onclick="cargarInvitados()">Actualizar Lista</button>
+          <button type="button" class="btn-gold" style="padding:8px 14px; font-size:12px;" onclick="cargarInvitados()">Actualizar Lista</button>
         </div>
 
         <div class="filters">
@@ -692,7 +692,7 @@
     <div id="res-cat" class="res-cat">VIP</div>
     <div id="res-folio" class="res-folio">420-000000</div>
     <div id="res-msg" class="res-msg">Acceso concedido</div>
-    <button class="btn-next" onclick="cerrarResultado()">ESCANEAR SIGUIENTE</button>
+    <button type="button" class="btn-next" onclick="cerrarResultado()">ESCANEAR SIGUIENTE</button>
   </div>
 
   <script>
@@ -700,7 +700,6 @@
     const SUPABASE_KEY = 'sb_publishable_Ajj30soHzSIeP-lM6EAWrg_JDFX6ITa';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Cambia aquí tu usuario y contraseña de acceso
     const ACCESO_CONFIG = {
       usuario: 'arquero',
       contrasena: '420green'
@@ -713,13 +712,12 @@
     let invitadosData = [];
     let invitadosFiltrados = [];
 
-    function iniciarSesion(e) {
-      e.preventDefault();
-      const u = document.getElementById('login-user').value.trim();
-      const p = document.getElementById('login-pass').value;
+    function iniciarSesion() {
+      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-error');
 
-      if (u === ACCESO_CONFIG.usuario && p === ACCESO_CONFIG.contrasena) {
+      if (u === ACCESO_CONFIG.usuario.toLowerCase() && p === ACCESO_CONFIG.contrasena) {
         sessionStorage.setItem(SESSION_KEY, '1');
         errEl.innerText = '';
         mostrarApp();
@@ -923,3 +921,125 @@
         alert('Error al guardar en Supabase: ' + error.message);
         return;
       }
+
+      renderizarBoleto(payload);
+      cargarInvitados();
+    }
+
+    function descargarImagen() {
+      const folio = document.getElementById('view-folio').innerText;
+      html2canvas(document.getElementById('ticket-capture'), { scale: 2, backgroundColor: null }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Boleto-${folio}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function formatearHora(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleString('es-MX', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    async function cargarInvitados() {
+      const { data, error } = await sb
+        .from('boletos')
+        .select('*')
+        .order('fecha_creacion', { ascending: false });
+
+      if (error) {
+        document.getElementById('tabla-invitados').innerHTML =
+          `<tr><td colspan="7" style="text-align:center; color:#ff6b6b; padding:20px;">Error al cargar: ${error.message}</td></tr>`;
+        return;
+      }
+
+      invitadosData = data || [];
+      document.getElementById('stat-total').innerText = invitadosData.length;
+      document.getElementById('stat-validos').innerText = invitadosData.filter(b => b.estado === 'VALIDO').length;
+      document.getElementById('stat-usados').innerText = invitadosData.filter(b => b.estado === 'USADO').length;
+
+      filtrarInvitados();
+    }
+
+    function filtrarInvitados() {
+      const texto = document.getElementById('buscar-invitado').value.trim().toLowerCase();
+      const cat = document.getElementById('filtro-categoria').value;
+      const est = document.getElementById('filtro-estado').value;
+
+      invitadosFiltrados = invitadosData.filter(b => {
+        const matchCat = cat === 'TODAS' || b.categoria === cat;
+        const matchEst = est === 'TODOS' || b.estado === est;
+        const campos = [
+          b.folio,
+          b.nombre_comprador,
+          b.contacto_comprador,
+          b.pedido_shopify,
+          b.cupon_usado
+        ].filter(Boolean).join(' ').toLowerCase();
+        return matchCat && matchEst && (!texto || campos.includes(texto));
+      });
+
+      document.getElementById('contador-lista').innerText =
+        `Mostrando ${invitadosFiltrados.length} de ${invitadosData.length} boletos`;
+
+      const tbody = document.getElementById('tabla-invitados');
+      if (invitadosFiltrados.length === 0) {
+        tbody.innerHTML =
+          `<tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Sin resultados con esos filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = invitadosFiltrados.map((b, idx) => {
+        const pago = `$${Number(b.precio_pagado || 0).toLocaleString('es-MX')}`;
+        const cupon = b.cupon_usado ? ` • ${b.cupon_usado}` : '';
+        const ingreso = b.estado === 'USADO'
+          ? `${formatearHora(b.fecha_uso)}<div class="meta-txt">${b.verificado_por || 'PUERTA'}</div>`
+          : '—';
+
+        return `
+          <tr>
+            <td>
+              <div class="folio-txt">${b.folio}</div>
+              <div class="meta-txt">${formatearHora(b.fecha_creacion)}</div>
+            </td>
+            <td><span class="badge badge-${b.categoria}">${b.categoria}</span></td>
+            <td>
+              <div style="font-weight:700;">${b.nombre_comprador || 'INVITADO'}</div>
+              <div class="meta-txt">${b.contacto_comprador || 'Sin contacto'}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${b.pedido_shopify || 'DIRECTO'}</div>
+              <div class="meta-txt">${pago}${cupon}</div>
+            </td>
+            <td><span class="badge estado-${b.estado}">${b.estado}</span></td>
+            <td>${ingreso}</td>
+            <td><button type="button" class="btn-mini" onclick="abrirBoletoDesdeLista(${idx})">Ver QR</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirBoletoDesdeLista(index) {
+      const boleto = invitadosFiltrados[index];
+      if (!boleto) return;
+      renderizarBoleto(boleto);
+      cambiarVista('generator');
+      document.getElementById('ticket-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        mostrarApp();
+      }
+    });
+  </script>
+</body>
+</html>
