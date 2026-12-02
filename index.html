@@ -11,115 +11,425 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    :root {
+      --bg-main: #030503;
+      --bg-panel: #0b110b;
+      --bg-elevated: #121b12;
+      --neon: #39FF14;
+      --gold: #FFD700;
+      --cyan: #00F0FF;
+      --danger: #FF3B3B;
+      --text: #FFFFFF;
+      --muted: #A6B4A6;
+      --border: rgba(57, 255, 20, 0.28);
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+
     body {
-      background: #000000; color: #ffffff; margin: 0; padding: 14px;
-      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(57, 255, 20, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 8%, rgba(255, 215, 0, 0.11), transparent 34%),
+        var(--bg-main);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
     }
+
     .nav {
-      display: flex; gap: 10px; width: 100%; max-width: 460px; margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 16px;
+      background: var(--bg-panel);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
     }
+
     .nav button {
-      flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #39FF14;
-      background: #0d130d; color: #ffffff; font-weight: 900; font-size: 13px;
-      cursor: pointer; text-transform: uppercase;
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.18s ease;
     }
+
     .nav button.active {
-      background: #39FF14; color: #000000;
+      background: linear-gradient(90deg, #39FF14 0%, #7CFF5B 100%);
+      color: #000000;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.28);
     }
-    .view { display: none; width: 100%; max-width: 850px; flex-direction: column; align-items: center; }
+
+    .view {
+      display: none;
+      width: 100%;
+      max-width: 1040px;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .view.active { display: flex; }
 
-    .header { text-align: center; margin-bottom: 12px; width: 100%; max-width: 460px; }
-    .header h1 { color: #39FF14; font-size: 20px; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
-    .header p { color: #FFD700; font-size: 12px; margin: 4px 0 0; font-weight: bold; }
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(160deg, rgba(19, 41, 19, 0.85) 0%, rgba(8, 12, 8, 0.95) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .header h1 {
+      color: var(--neon);
+      font-size: 21px;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 900;
+    }
+
+    .header p {
+      color: var(--gold);
+      font-size: 12px;
+      margin: 6px 0 0;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
 
     #reader {
-      width: 100%; max-width: 420px; border: 3px solid #39FF14;
-      border-radius: 16px; overflow: hidden; background: #0a0f0a;
+      width: 100%;
+      max-width: 420px;
+      border: 3px solid var(--neon);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--bg-panel);
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.18);
     }
 
     .manual-box {
-      width: 100%; max-width: 420px; margin-top: 14px;
-      display: flex; gap: 8px;
-    }
-    input, select {
-      padding: 12px; border-radius: 10px; border: 1px solid #FFD700;
-      background: #0d130d; color: #ffffff; font-size: 15px;
-    }
-    .manual-box input { flex: 1; text-transform: uppercase; }
-    .btn-gold {
-      padding: 12px 16px; border-radius: 10px; border: none;
-      background: #FFD700; color: #000000; font-weight: 900; font-size: 14px; cursor: pointer;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
     }
 
-    #resultado-modal {
-      display: none; position: fixed; inset: 0; z-index: 999;
-      flex-direction: column; justify-content: center; align-items: center;
-      padding: 24px; text-align: center;
+    input, select {
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
     }
+
+    input:focus, select:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.14);
+    }
+
+    .manual-box input { flex: 1; text-transform: uppercase; }
+
+    .btn-gold {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #000000;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-mini {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(57, 255, 20, 0.45);
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--neon);
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-mini:hover { background: var(--neon); color: #000000; }
+
+    #resultado-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
     .res-AUTORIZADO { background: #063b06; border: 8px solid #39FF14; }
     .res-RECHAZADO { background: #4a0404; border: 8px solid #ff2a2a; }
     .res-status { font-size: 36px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase; }
     .res-AUTORIZADO .res-status { color: #39FF14; }
     .res-RECHAZADO .res-status { color: #ff4d4d; }
     .res-cat {
-      font-size: 30px; font-weight: 900; padding: 10px 26px; border-radius: 999px;
-      background: #FFD700; color: #000000; margin: 12px 0; text-transform: uppercase;
+      font-size: 30px;
+      font-weight: 900;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: #FFD700;
+      color: #000000;
+      margin: 12px 0;
+      text-transform: uppercase;
     }
     .res-folio { font-size: 22px; font-weight: bold; color: #ffffff; margin-bottom: 8px; }
     .res-msg { font-size: 16px; color: #eeeeee; max-width: 340px; line-height: 1.4; margin-bottom: 28px; }
     .btn-next {
-      background: #ffffff; color: #000000; font-size: 18px; font-weight: 900;
-      padding: 16px 32px; border-radius: 14px; width: 100%; max-width: 320px; border: none; cursor: pointer;
+      background: #ffffff;
+      color: #000000;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 16px 32px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 320px;
+      border: none;
+      cursor: pointer;
     }
 
     .panel {
-      width: 100%; background: #0d130d; border: 1px solid #39FF14;
-      border-radius: 14px; padding: 20px; margin-bottom: 24px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    label { display: block; font-size: 12px; color: #FFD700; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
-    .panel input, .panel select { width: 100%; border-color: #39FF14; background: #000000; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .panel input, .panel select {
+      width: 100%;
+      border-color: rgba(57, 255, 20, 0.35);
+      background: var(--bg-elevated);
+    }
+
     .btn-gen {
-      background: #39FF14; color: #000000; border: 2px solid #FFD700;
-      padding: 14px 20px; border-radius: 10px; font-weight: 900; font-size: 15px;
-      cursor: pointer; text-transform: uppercase; width: 100%; margin-top: 16px;
+      background: linear-gradient(90deg, #39FF14 0%, #7CFF5B 100%);
+      color: #000000;
+      border: 2px solid var(--gold);
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      width: 100%;
+      margin-top: 16px;
     }
+
     .btn-download {
-      background: #FFD700; color: #000000; border: 2px solid #39FF14;
-      max-width: 380px; display: block; margin: 16px auto 0; width: 100%;
-      padding: 14px 20px; border-radius: 10px; font-weight: 900; font-size: 15px; cursor: pointer;
+      background: var(--gold);
+      color: #000000;
+      border: 2px solid var(--neon);
+      max-width: 380px;
+      display: block;
+      margin: 16px auto 0;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
     }
-    #ticket-wrapper { display: none; margin-top: 12px; width: 100%; }
+
+    #ticket-wrapper { display: none; margin-top: 10px; width: 100%; }
+
     .ticket-card {
-      width: 100%; max-width: 380px; margin: 0 auto;
-      background: radial-gradient(circle at top, #132913 0%, #000000 75%);
-      border: 3px solid #39FF14; border-radius: 20px; padding: 22px 18px;
-      text-align: center; box-shadow: 0 0 25px rgba(57, 255, 20, 0.35);
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, #152d15 0%, #020402 78%);
+      border: 3px solid var(--neon);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(57, 255, 20, 0.3);
     }
-    .ticket-brand { color: #FFD700; font-size: 12px; font-weight: 900; letter-spacing: 2px; }
-    .ticket-title { color: #39FF14; font-size: 26px; font-weight: 900; margin: 4px 0; }
+
+    .ticket-brand { color: var(--gold); font-size: 12px; font-weight: 900; letter-spacing: 2px; }
+    .ticket-title { color: var(--neon); font-size: 26px; font-weight: 900; margin: 4px 0; }
     .ticket-sub { color: #ffffff; font-size: 12px; font-weight: bold; margin-bottom: 14px; }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     .ticket-badge {
-      display: inline-block; padding: 6px 18px; border-radius: 999px;
-      font-weight: 900; font-size: 18px; margin-bottom: 14px; text-transform: uppercase;
+      padding: 6px 18px;
+      font-size: 18px;
+      margin-bottom: 14px;
     }
-    .badge-GENERAL { background: #39FF14; color: #000000; }
-    .badge-VIP { background: #FFD700; color: #000000; }
-    .badge-DIAMANTE { background: #00f0ff; color: #000000; }
+
+    .badge-GENERAL { background: var(--neon); color: #000000; }
+    .badge-VIP { background: var(--gold); color: #000000; }
+    .badge-DIAMANTE { background: var(--cyan); color: #000000; }
+
+    .estado-VALIDO {
+      background: rgba(57, 255, 20, 0.15);
+      color: var(--neon);
+      border: 1px solid rgba(57, 255, 20, 0.45);
+    }
+
+    .estado-USADO {
+      background: rgba(255, 59, 59, 0.16);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 59, 59, 0.45);
+    }
+
+    .estado-CANCELADO {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cccccc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
     .qr-box {
-      background: #ffffff; padding: 14px; border-radius: 14px;
-      display: inline-block; border: 3px solid #FFD700; margin-bottom: 14px;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      border: 3px solid var(--gold);
+      margin-bottom: 14px;
     }
-    .ticket-folio { font-size: 22px; font-weight: 900; color: #FFD700; letter-spacing: 2px; margin-bottom: 8px; }
-    .ticket-info { font-size: 12px; color: #cccccc; line-height: 1.5; border-top: 1px dashed #39FF14; padding-top: 10px; }
+
+    .ticket-folio { font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 2px; margin-bottom: 8px; }
+    .ticket-info { font-size: 12px; color: #cccccc; line-height: 1.5; border-top: 1px dashed var(--neon); padding-top: 10px; }
+
+    /* Lista de invitados */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-box.gold { border-color: rgba(255, 215, 0, 0.4); }
+    .stat-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .stat-num { font-size: 26px; font-weight: 900; color: var(--neon); margin-top: 4px; }
+    .stat-box.gold .stat-num { color: var(--gold); }
+
+    .list-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+      min-width: 720px;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.25);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(57, 255, 20, 0.04); }
+
+    .folio-txt { font-weight: 900; color: var(--gold); letter-spacing: 0.5px; }
+    .meta-txt { font-size: 11px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="nav">
-    <button id="tab-scanner" class="active" onclick="cambiarVista('scanner')">Escáner Puerta</button>
-    <button id="tab-generator" onclick="cambiarVista('generator')">Generar Boleto</button>
+    <button id="tab-scanner" class="active" onclick="cambiarVista('scanner')">Escáner</button>
+    <button id="tab-generator" onclick="cambiarVista('generator')">Generar</button>
+    <button id="tab-guests" onclick="cambiarVista('guests')">Invitados</button>
   </div>
 
   <!-- VISTA ESCÁNER -->
@@ -141,6 +451,7 @@
   <div id="view-generator" class="view">
     <div class="header">
       <h1>Generador de Boletos • Arquero Green</h1>
+      <p>EMISIÓN OFICIAL • FOLIO 420- Y QR ÚNICO</p>
     </div>
 
     <div class="panel">
@@ -156,6 +467,10 @@
         <div>
           <label>Nombre del Comprador</label>
           <input type="text" id="comprador" placeholder="Ej. Juan Pérez" />
+        </div>
+        <div>
+          <label>Contacto (WhatsApp / Correo)</label>
+          <input type="text" id="contacto" placeholder="Ej. 9661234567" />
         </div>
         <div>
           <label>Pedido Shopify / Referencia</label>
@@ -178,7 +493,7 @@
         <div class="ticket-brand">ARQUERO GREEN® PRESENTA</div>
         <div class="ticket-title">AFTER PARTY</div>
         <div class="ticket-sub">TONALÁ, CHIAPAS • ACCESO OFICIAL</div>
-        <div id="view-badge" class="ticket-badge badge-GENERAL">GENERAL</div>
+        <div id="view-badge" class="badge ticket-badge badge-GENERAL">GENERAL</div>
         <div class="qr-box"><div id="qrcode"></div></div>
         <div id="view-folio" class="ticket-folio">420-000000</div>
         <div class="ticket-info">
@@ -188,6 +503,71 @@
         </div>
       </div>
       <button class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
+    </div>
+  </div>
+
+  <!-- VISTA INVITADOS -->
+  <div id="view-guests" class="view">
+    <div class="header">
+      <h1>Lista de Invitados • Arquero Green</h1>
+      <p>CONSULTA DE REGISTROS, ESTADOS DE ACCESO Y REEMISIÓN DE QR</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Total Boletos</div>
+        <div id="stat-total" class="stat-num">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Válidos (Por Entrar)</div>
+        <div id="stat-validos" class="stat-num">0</div>
+      </div>
+      <div class="stat-box gold">
+        <div class="stat-label">Usados (En Evento)</div>
+        <div id="stat-usados" class="stat-num">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="list-controls">
+        <span id="contador-lista" class="meta-txt" style="font-size:12px;">Cargando registros...</span>
+        <button class="btn-gold" style="padding:8px 14px; font-size:12px;" onclick="cargarInvitados()">Actualizar Lista</button>
+      </div>
+
+      <div class="filters">
+        <input type="text" id="buscar-invitado" placeholder="Buscar por nombre, folio 420-, orden o cupón..." oninput="filtrarInvitados()" />
+        <select id="filtro-categoria" onchange="filtrarInvitados()">
+          <option value="TODAS">Todas las categorías</option>
+          <option value="GENERAL">GENERAL</option>
+          <option value="VIP">VIP</option>
+          <option value="DIAMANTE">DIAMANTE</option>
+        </select>
+        <select id="filtro-estado" onchange="filtrarInvitados()">
+          <option value="TODOS">Todos los estados</option>
+          <option value="VALIDO">VALIDO</option>
+          <option value="USADO">USADO</option>
+          <option value="CANCELADO">CANCELADO</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Categoría</th>
+              <th>Invitado</th>
+              <th>Orden / Pago</th>
+              <th>Estado</th>
+              <th>Ingreso</th>
+              <th>QR</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-invitados">
+            <tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Cargando invitados...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -208,17 +588,26 @@
     let procesando = false;
     let html5QrCode = null;
     let scannerIniciado = false;
+    let invitadosData = [];
+    let invitadosFiltrados = [];
 
     function cambiarVista(vista) {
       document.getElementById('view-scanner').classList.toggle('active', vista === 'scanner');
       document.getElementById('view-generator').classList.toggle('active', vista === 'generator');
+      document.getElementById('view-guests').classList.toggle('active', vista === 'guests');
+
       document.getElementById('tab-scanner').classList.toggle('active', vista === 'scanner');
       document.getElementById('tab-generator').classList.toggle('active', vista === 'generator');
+      document.getElementById('tab-guests').classList.toggle('active', vista === 'guests');
 
       if (vista === 'scanner') {
         iniciarCamara();
       } else {
         detenerCamara();
+      }
+
+      if (vista === 'guests') {
+        cargarInvitados();
       }
     }
 
@@ -331,32 +720,15 @@
       return `AG-${folio}-${rand}`;
     }
 
-    async function generarBoleto() {
-      const folio = crearFolio420();
-      const token_qr = crearTokenSeguro(folio);
-      const categoria = document.getElementById('categoria').value;
-      const nombre_comprador = document.getElementById('comprador').value.trim() || 'INVITADO';
-      const pedido_shopify = document.getElementById('pedido').value.trim() || 'DIRECTO';
-      const precio_pagado = Number(document.getElementById('precio').value) || 0;
-      const cupon_usado = document.getElementById('cupon').value.trim() || null;
-
-      const { error } = await sb.from('boletos').insert([{
-        folio, token_qr, categoria, precio_pagado, cupon_usado, nombre_comprador, pedido_shopify
-      }]);
-
-      if (error) {
-        alert('Error al guardar en Supabase: ' + error.message);
-        return;
-      }
-
+    function renderizarBoleto({ folio, token_qr, categoria, nombre_comprador, pedido_shopify }) {
       document.getElementById('ticket-wrapper').style.display = 'block';
       document.getElementById('view-folio').innerText = folio;
-      document.getElementById('view-nombre').innerText = nombre_comprador.toUpperCase();
-      document.getElementById('view-pedido').innerText = pedido_shopify;
+      document.getElementById('view-nombre').innerText = (nombre_comprador || 'INVITADO').toUpperCase();
+      document.getElementById('view-pedido').innerText = pedido_shopify || 'DIRECTO';
 
       const badge = document.getElementById('view-badge');
       badge.innerText = categoria;
-      badge.className = `ticket-badge badge-${categoria}`;
+      badge.className = `badge ticket-badge badge-${categoria}`;
 
       const qrContainer = document.getElementById('qrcode');
       qrContainer.innerHTML = '';
@@ -370,9 +742,41 @@
       });
     }
 
+    async function generarBoleto() {
+      const folio = crearFolio420();
+      const token_qr = crearTokenSeguro(folio);
+      const categoria = document.getElementById('categoria').value;
+      const nombre_comprador = document.getElementById('comprador').value.trim() || 'INVITADO';
+      const contacto_comprador = document.getElementById('contacto').value.trim() || null;
+      const pedido_shopify = document.getElementById('pedido').value.trim() || 'DIRECTO';
+      const precio_pagado = Number(document.getElementById('precio').value) || 0;
+      const cupon_usado = document.getElementById('cupon').value.trim().toUpperCase() || null;
+
+      const payload = {
+        folio,
+        token_qr,
+        categoria,
+        precio_pagado,
+        cupon_usado,
+        nombre_comprador,
+        contacto_comprador,
+        pedido_shopify
+      };
+
+      const { error } = await sb.from('boletos').insert([payload]);
+
+      if (error) {
+        alert('Error al guardar en Supabase: ' + error.message);
+        return;
+      }
+
+      renderizarBoleto(payload);
+      cargarInvitados();
+    }
+
     function descargarImagen() {
       const folio = document.getElementById('view-folio').innerText;
-      html2canvas(document.getElementById('ticket-capture'), { scale: 2 }).then(canvas => {
+      html2canvas(document.getElementById('ticket-capture'), { scale: 2, backgroundColor: null }).then(canvas => {
         const link = document.createElement('a');
         link.download = `Boleto-${folio}.png`;
         link.href = canvas.toDataURL('image/png');
@@ -380,8 +784,105 @@
       });
     }
 
+    function formatearHora(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleString('es-MX', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    async function cargarInvitados() {
+      const { data, error } = await sb
+        .from('boletos')
+        .select('*')
+        .order('fecha_creacion', { ascending: false });
+
+      if (error) {
+        document.getElementById('tabla-invitados').innerHTML =
+          `<tr><td colspan="7" style="text-align:center; color:#ff6b6b; padding:20px;">Error al cargar: ${error.message}</td></tr>`;
+        return;
+      }
+
+      invitadosData = data || [];
+      document.getElementById('stat-total').innerText = invitadosData.length;
+      document.getElementById('stat-validos').innerText = invitadosData.filter(b => b.estado === 'VALIDO').length;
+      document.getElementById('stat-usados').innerText = invitadosData.filter(b => b.estado === 'USADO').length;
+
+      filtrarInvitados();
+    }
+
+    function filtrarInvitados() {
+      const texto = document.getElementById('buscar-invitado').value.trim().toLowerCase();
+      const cat = document.getElementById('filtro-categoria').value;
+      const est = document.getElementById('filtro-estado').value;
+
+      invitadosFiltrados = invitadosData.filter(b => {
+        const matchCat = cat === 'TODAS' || b.categoria === cat;
+        const matchEst = est === 'TODOS' || b.estado === est;
+        const campos = [
+          b.folio,
+          b.nombre_comprador,
+          b.contacto_comprador,
+          b.pedido_shopify,
+          b.cupon_usado
+        ].filter(Boolean).join(' ').toLowerCase();
+        return matchCat && matchEst && (!texto || campos.includes(texto));
+      });
+
+      document.getElementById('contador-lista').innerText =
+        `Mostrando ${invitadosFiltrados.length} de ${invitadosData.length} boletos`;
+
+      const tbody = document.getElementById('tabla-invitados');
+      if (invitadosFiltrados.length === 0) {
+        tbody.innerHTML =
+          `<tr><td colspan="7" style="text-align:center; color:#A6B4A6; padding:20px;">Sin resultados con esos filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = invitadosFiltrados.map((b, idx) => {
+        const pago = `$${Number(b.precio_pagado || 0).toLocaleString('es-MX')}`;
+        const cupon = b.cupon_usado ? ` • ${b.cupon_usado}` : '';
+        const ingreso = b.estado === 'USADO'
+          ? `${formatearHora(b.fecha_uso)}<div class="meta-txt">${b.verificado_por || 'PUERTA'}</div>`
+          : '—';
+
+        return `
+          <tr>
+            <td>
+              <div class="folio-txt">${b.folio}</div>
+              <div class="meta-txt">${formatearHora(b.fecha_creacion)}</div>
+            </td>
+            <td><span class="badge badge-${b.categoria}">${b.categoria}</span></td>
+            <td>
+              <div style="font-weight:700;">${b.nombre_comprador || 'INVITADO'}</div>
+              <div class="meta-txt">${b.contacto_comprador || 'Sin contacto'}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${b.pedido_shopify || 'DIRECTO'}</div>
+              <div class="meta-txt">${pago}${cupon}</div>
+            </td>
+            <td><span class="badge estado-${b.estado}">${b.estado}</span></td>
+            <td>${ingreso}</td>
+            <td><button class="btn-mini" onclick="abrirBoletoDesdeLista(${idx})">Ver QR</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirBoletoDesdeLista(index) {
+      const boleto = invitadosFiltrados[index];
+      if (!boleto) return;
+      renderizarBoleto(boleto);
+      cambiarVista('generator');
+      document.getElementById('ticket-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     window.onload = () => {
       iniciarCamara();
+      cargarInvitados();
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
