@@ -382,7 +382,7 @@
       background: var(--gold);
       color: #000000;
       border: 2px solid var(--neon);
-      max-width: 360px;
+      max-width: 340px;
       display: block;
       margin: 16px auto 0;
       width: 100%;
@@ -394,160 +394,86 @@
       text-transform: uppercase;
     }
 
-    /* ==================== DISEÑO DE BOLETOS POR CATEGORÍA ==================== */
+    /* ==================== BOLETO CON ARTE ILUSTRADO POR CATEGORÍA ==================== */
     #ticket-wrapper { display: none; margin-top: 12px; width: 100%; }
 
-    .ticket-card {
+    .ticket-artwork {
       position: relative;
-      width: 100%;
-      max-width: 350px;
+      width: 320px;
+      height: 500px;
       margin: 0 auto;
-      background: #050705;
-      border-radius: 26px;
-      padding: 18px 18px 16px;
-      text-align: center;
+      border-radius: 22px;
       overflow: hidden;
+      background-color: #060806;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
     }
 
-    .ticket-card::before,
-    .ticket-card::after {
-      content: "";
+    .ticket-artwork.art-GENERAL {
+      background-image:
+        url('./assets/boleto-general.png'),
+        radial-gradient(circle at top, #1b3b16 0%, #050705 78%);
+      border: 2px solid #39FF14;
+    }
+
+    .ticket-artwork.art-VIP {
+      background-image:
+        url('./assets/boleto-vip.png'),
+        radial-gradient(circle at top, #382707 0%, #050503 78%);
+      border: 2px solid #FFD700;
+    }
+
+    .ticket-artwork.art-DIAMANTE {
+      background-image:
+        url('./assets/boleto-diamante.png'),
+        radial-gradient(circle at top, #0d2b36 0%, #030608 78%);
+      border: 2px solid #9BF6FF;
+    }
+
+    /* QR posicionado sobre el recuadro blanco del arte */
+    .qr-overlay {
       position: absolute;
-      bottom: 60px;
-      width: 18px;
-      height: 28px;
-      background: var(--bg-main);
-      z-index: 3;
-    }
-    .ticket-card::before { left: -2px; border-radius: 0 16px 16px 0; }
-    .ticket-card::after { right: -2px; border-radius: 16px 0 0 16px; }
-
-    .tema-GENERAL {
-      border: 3px solid #39FF14;
-      background:
-        radial-gradient(circle at 50% 14%, rgba(57, 255, 20, 0.34), transparent 52%),
-        linear-gradient(180deg, #0d1d0c 0%, #040604 48%, #020302 100%);
-      box-shadow: 0 0 28px rgba(57, 255, 20, 0.35);
-    }
-
-    .tema-VIP {
-      border: 3px solid #FFD700;
-      background:
-        radial-gradient(circle at 50% 14%, rgba(255, 215, 0, 0.34), transparent 52%),
-        linear-gradient(180deg, #211805 0%, #070603 48%, #020201 100%);
-      box-shadow: 0 0 28px rgba(255, 215, 0, 0.35);
-    }
-
-    .tema-DIAMANTE {
-      border: 3px solid #9BF6FF;
-      background:
-        radial-gradient(circle at 50% 14%, rgba(110, 243, 255, 0.32), transparent 52%),
-        linear-gradient(180deg, #081c22 0%, #04090c 48%, #020405 100%);
-      box-shadow: 0 0 30px rgba(110, 243, 255, 0.36);
-    }
-
-    .ticket-emblem {
-      font-size: 28px;
-      line-height: 1;
-      margin-bottom: 4px;
-      letter-spacing: 6px;
-    }
-
-    .tema-GENERAL .ticket-emblem { color: #39FF14; text-shadow: 0 0 12px rgba(57,255,20,0.8); }
-    .tema-VIP .ticket-emblem { color: #FFD700; text-shadow: 0 0 12px rgba(255,215,0,0.8); }
-    .tema-DIAMANTE .ticket-emblem { color: #E2FBFF; text-shadow: 0 0 14px rgba(110,243,255,0.9); }
-
-    .ticket-brand {
-      font-size: 23px;
-      font-weight: 900;
-      line-height: 0.98;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .tema-GENERAL .ticket-brand { color: #5BFF33; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
-    .tema-VIP .ticket-brand { color: #FFE14D; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
-    .tema-DIAMANTE .ticket-brand { color: #EAFBFF; text-shadow: 0 2px 12px rgba(110,243,255,0.5); }
-
-    .ticket-event {
-      font-size: 16px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 1px;
-      margin-top: 5px;
-      text-transform: uppercase;
-    }
-
-    .ticket-city {
-      font-size: 10px;
-      font-weight: 800;
-      color: #d6dfd6;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .ticket-tier-banner {
-      display: inline-block;
-      margin: 8px 0 10px;
-      padding: 4px 18px;
-      border-radius: 8px;
-      font-size: 19px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-    }
-
-    .tema-GENERAL .ticket-tier-banner {
-      background: linear-gradient(90deg, #27b80b, #6BFF47);
-      color: #000000;
-    }
-    .tema-VIP .ticket-tier-banner {
-      background: linear-gradient(90deg, #c89600, #FFE566);
-      color: #000000;
-    }
-    .tema-DIAMANTE .ticket-tier-banner {
-      background: linear-gradient(90deg, #5ccfe6, #ffffff, #7ce8ff);
-      color: #041318;
-    }
-
-    .qr-box {
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
       background: #ffffff;
-      padding: 12px;
-      border-radius: 16px;
-      display: inline-block;
-      margin: 2px auto 10px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+      padding: 8px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      z-index: 2;
     }
 
-    .tema-GENERAL .qr-box { border: 3px solid #39FF14; }
-    .tema-VIP .qr-box { border: 3px solid #FFD700; }
-    .tema-DIAMANTE .qr-box { border: 3px solid #9BF6FF; }
+    /* Folio y titular en la franja inferior del boleto */
+    .ticket-bottom-overlay {
+      position: absolute;
+      left: 50%;
+      bottom: 44px;
+      transform: translateX(-50%);
+      width: 82%;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.78);
+      border-radius: 10px;
+      padding: 6px 10px;
+      z-index: 2;
+    }
 
-    .ticket-folio {
-      font-size: 18px;
+    .ticket-folio-art {
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: 2px;
-      margin-bottom: 6px;
+      letter-spacing: 1.5px;
+      color: #FFD700;
     }
-    .tema-GENERAL .ticket-folio { color: #39FF14; }
-    .tema-VIP .ticket-folio { color: #FFD700; }
-    .tema-DIAMANTE .ticket-folio { color: #9BF6FF; }
 
-    .ticket-holder-box {
+    .ticket-holder-art {
       font-size: 11px;
-      color: #e6ece6;
-      line-height: 1.45;
-      padding: 6px 8px 10px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
-      margin-bottom: 8px;
-    }
-
-    .ticket-footer-access {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 1.3px;
+      font-weight: 800;
       color: #ffffff;
-      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
     .badge {
@@ -713,7 +639,7 @@
     <div id="view-generator" class="view">
       <div class="header">
         <h1>Generador de Boletos • Arquero Green</h1>
-        <p>EMISIÓN OFICIAL • TEMA POR CATEGORÍA Y QR ÚNICO</p>
+        <p>EMISIÓN OFICIAL • ARTE POR CATEGORÍA Y QR ÚNICO</p>
       </div>
 
       <div class="panel">
@@ -751,19 +677,12 @@
       </div>
 
       <div id="ticket-wrapper">
-        <div id="ticket-capture" class="ticket-card tema-GENERAL">
-          <div id="view-emblem" class="ticket-emblem">✦</div>
-          <div class="ticket-brand">ARQUERO GREEN®</div>
-          <div class="ticket-event">AFTER PARTY</div>
-          <div class="ticket-city">TONALÁ, CHIAPAS</div>
-          <div id="view-badge" class="ticket-tier-banner">GENERAL</div>
-          <div class="qr-box"><div id="qrcode"></div></div>
-          <div id="view-folio" class="ticket-folio">420-000000</div>
-          <div class="ticket-holder-box">
-            <div><strong>TITULAR:</strong> <span id="view-nombre">INVITADO</span></div>
-            <div><strong>CATEGORÍA:</strong> <span id="view-cat-txt">GENERAL</span></div>
+        <div id="ticket-capture" class="ticket-artwork art-GENERAL">
+          <div class="qr-overlay"><div id="qrcode"></div></div>
+          <div class="ticket-bottom-overlay">
+            <div id="view-folio" class="ticket-folio-art">420-000000</div>
+            <div id="view-nombre" class="ticket-holder-art">INVITADO</div>
           </div>
-          <div class="ticket-footer-access">VÁLIDO PARA 1 ACCESO</div>
         </div>
         <button type="button" class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
       </div>
@@ -1048,39 +967,21 @@
       return `AG-${folio}-${rand}`;
     }
 
-    function aplicarTemaCategoria(cat) {
-      const card = document.getElementById('ticket-capture');
-      const emblem = document.getElementById('view-emblem');
-      const badge = document.getElementById('view-badge');
-      const catTxt = document.getElementById('view-cat-txt');
-
-      card.className = `ticket-card tema-${cat}`;
-      badge.innerText = cat;
-      catTxt.innerText = cat;
-
-      if (cat === 'DIAMANTE') {
-        emblem.innerText = '❖ ♛ ❖';
-      } else if (cat === 'VIP') {
-        emblem.innerText = '♛';
-      } else {
-        emblem.innerText = '✦';
-      }
-    }
-
     function renderizarBoleto({ folio, token_qr, categoria, nombre_comprador }) {
       const cat = ['GENERAL', 'VIP', 'DIAMANTE'].includes(categoria) ? categoria : 'GENERAL';
+      const card = document.getElementById('ticket-capture');
+      card.className = `ticket-artwork art-${cat}`;
+
       document.getElementById('ticket-wrapper').style.display = 'block';
       document.getElementById('view-folio').innerText = folio;
       document.getElementById('view-nombre').innerText = (nombre_comprador || 'INVITADO').toUpperCase();
-
-      aplicarTemaCategoria(cat);
 
       const qrContainer = document.getElementById('qrcode');
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, {
         text: token_qr,
-        width: 175,
-        height: 175,
+        width: 132,
+        height: 132,
         colorDark: '#000000',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
@@ -1121,7 +1022,12 @@
 
     function descargarImagen() {
       const folio = document.getElementById('view-folio').innerText;
-      html2canvas(document.getElementById('ticket-capture'), { scale: 2, backgroundColor: null }).then(canvas => {
+      html2canvas(document.getElementById('ticket-capture'), {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null
+      }).then(canvas => {
         const link = document.createElement('a');
         link.download = `Boleto-${folio}.png`;
         link.href = canvas.toDataURL('image/png');
