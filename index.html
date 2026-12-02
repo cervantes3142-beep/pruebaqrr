@@ -394,18 +394,18 @@
       text-transform: uppercase;
     }
 
-    /* ==================== BOLETO CON ARTE ILUSTRADO POR CATEGORÍA ==================== */
+    /* ==================== BOLETO CON QR CENTRADO Y DATOS ABAJO ==================== */
     #ticket-wrapper { display: none; margin-top: 12px; width: 100%; }
 
     .ticket-artwork {
       position: relative;
-      width: 320px;
-      height: 520px;
+      width: 340px;
+      height: 560px;
       margin: 0 auto;
       border-radius: 22px;
       overflow: hidden;
       background-color: #060806;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
     }
 
     .ticket-artwork.art-GENERAL { border: 2px solid #39FF14; }
@@ -417,53 +417,80 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: cover;
+      object-position: center;
       z-index: 0;
       pointer-events: none;
     }
 
-    /* QR ajustado para encajar dentro del cuadro blanco sin tapar títulos */
+    /* QR bien centrado y de buen tamaño */
     .qr-overlay {
       position: absolute;
       left: 50%;
-      top: 60%;
+      top: 56%;
       transform: translate(-50%, -50%);
       background: #ffffff;
-      padding: 5px;
-      border-radius: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       z-index: 2;
     }
 
-    /* Folio y titular en la franja inferior */
+    /* Nombre, folio y entrada abajo */
     .ticket-bottom-overlay {
       position: absolute;
       left: 50%;
-      bottom: 42px;
+      bottom: 24px;
       transform: translateX(-50%);
-      width: 78%;
+      width: 86%;
       text-align: center;
-      background: rgba(0, 0, 0, 0.85);
-      border-radius: 10px;
-      padding: 5px 8px;
+      background: rgba(4, 7, 4, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 12px;
       z-index: 2;
+    }
+
+    .ticket-holder-art {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
     }
 
     .ticket-folio-art {
       font-size: 13px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       color: #FFD700;
     }
 
-    .ticket-holder-art {
-      font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
+    .ticket-entry-art {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #000000;
+      background: #39FF14;
     }
+
+    .art-VIP .ticket-entry-art { background: #FFD700; }
+    .art-DIAMANTE .ticket-entry-art { background: #9BF6FF; }
 
     .badge {
       display: inline-block;
@@ -670,8 +697,11 @@
           <img id="ticket-bg-img" class="ticket-bg-img" src="./boleto-general.png" crossorigin="anonymous" alt="Boleto Arquero Green" />
           <div class="qr-overlay"><div id="qrcode"></div></div>
           <div class="ticket-bottom-overlay">
-            <div id="view-folio" class="ticket-folio-art">420-000000</div>
             <div id="view-nombre" class="ticket-holder-art">INVITADO</div>
+            <div class="ticket-meta-row">
+              <span id="view-folio" class="ticket-folio-art">420-000000</span>
+              <span id="view-entrada" class="ticket-entry-art">ENTRADA GENERAL</span>
+            </div>
           </div>
         </div>
         <button type="button" class="btn-download" onclick="descargarImagen()">Descargar Boleto (PNG para WhatsApp)</button>
@@ -784,6 +814,12 @@
       GENERAL: './boleto-general.png',
       VIP: './boleto-vip.png',
       DIAMANTE: './boleto-diamante.png'
+    };
+
+    const ETIQUETA_ENTRADA = {
+      GENERAL: 'ENTRADA GENERAL',
+      VIP: 'ENTRADA VIP',
+      DIAMANTE: 'ENTRADA DIAMANTE'
     };
 
     let procesando = false;
@@ -972,15 +1008,16 @@
       imgBg.src = MAPA_IMAGENES[cat] || MAPA_IMAGENES.GENERAL;
 
       document.getElementById('ticket-wrapper').style.display = 'block';
-      document.getElementById('view-folio').innerText = folio;
       document.getElementById('view-nombre').innerText = (nombre_comprador || 'INVITADO').toUpperCase();
+      document.getElementById('view-folio').innerText = folio;
+      document.getElementById('view-entrada').innerText = ETIQUETA_ENTRADA[cat] || `ENTRADA ${cat}`;
 
       const qrContainer = document.getElementById('qrcode');
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, {
         text: token_qr,
-        width: 98,
-        height: 98,
+        width: 132,
+        height: 132,
         colorDark: '#000000',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
