@@ -400,67 +400,60 @@
     .ticket-artwork {
       position: relative;
       width: 320px;
-      height: 500px;
+      height: 520px;
       margin: 0 auto;
       border-radius: 22px;
       overflow: hidden;
       background-color: #060806;
-      background-position: center center;
-      background-size: cover;
+      background-position: center top;
+      background-size: 100% 100%;
       background-repeat: no-repeat;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
     }
 
     .ticket-artwork.art-GENERAL {
-      background-image:
-        url('./assets/boleto-general.png'),
-        radial-gradient(circle at top, #1b3b16 0%, #050705 78%);
+      background-image: url('./assets/boleto-general.png');
       border: 2px solid #39FF14;
     }
 
     .ticket-artwork.art-VIP {
-      background-image:
-        url('./assets/boleto-vip.png'),
-        radial-gradient(circle at top, #382707 0%, #050503 78%);
+      background-image: url('./assets/boleto-vip.png');
       border: 2px solid #FFD700;
     }
 
     .ticket-artwork.art-DIAMANTE {
-      background-image:
-        url('./assets/boleto-diamante.png'),
-        radial-gradient(circle at top, #0d2b36 0%, #030608 78%);
+      background-image: url('./assets/boleto-diamante.png');
       border: 2px solid #9BF6FF;
     }
 
-    /* QR posicionado sobre el recuadro blanco del arte */
+    /* QR centrado en el recuadro blanco del boleto */
     .qr-overlay {
       position: absolute;
       left: 50%;
-      top: 56%;
+      top: 57%;
       transform: translate(-50%, -50%);
       background: #ffffff;
-      padding: 8px;
+      padding: 7px;
       border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       z-index: 2;
     }
 
-    /* Folio y titular en la franja inferior del boleto */
+    /* Folio y titular en la parte inferior */
     .ticket-bottom-overlay {
       position: absolute;
       left: 50%;
-      bottom: 44px;
+      bottom: 42px;
       transform: translateX(-50%);
       width: 82%;
       text-align: center;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 5px 8px;
       z-index: 2;
     }
 
     .ticket-folio-art {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 1.5px;
       color: #FFD700;
@@ -980,8 +973,8 @@
       qrContainer.innerHTML = '';
       new QRCode(qrContainer, {
         text: token_qr,
-        width: 132,
-        height: 132,
+        width: 126,
+        height: 126,
         colorDark: '#000000',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
